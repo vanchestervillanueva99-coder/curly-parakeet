@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Unzip project
+        run: |
+          if [ ! -f pom.xml ]; then
+            zip=$(ls MainSMPLifesteal*.zip | sort -V | tail -n 1)
+            unzip -o "$zip" -x '.github/*'
+          fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: mvn -B clean package
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MainSMPLifesteal
+          path: target/MainSMPLifesteal-*.jar
+          if-no-files-found: error
